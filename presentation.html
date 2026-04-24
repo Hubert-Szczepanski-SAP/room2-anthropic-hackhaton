@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spring Music Modernization — Hackathon</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: #0f1117; color: #e2e8f0; }
+  .deck { width: 100%; }
+  .slide {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 4rem 6rem;
+    border-bottom: 1px solid #1e2333;
+    position: relative;
+  }
+  .slide:nth-child(odd) { background: #0f1117; }
+  .slide:nth-child(even) { background: #141824; }
+  .slide-number {
+    position: absolute;
+    top: 1.5rem; right: 2rem;
+    font-size: 0.75rem;
+    color: #4a5568;
+  }
+  .tag {
+    display: inline-block;
+    background: #1a3a5c;
+    color: #63b3ed;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.25rem 0.75rem;
+    border-radius: 999px;
+    margin-bottom: 1.25rem;
+  }
+  h1 { font-size: 3rem; font-weight: 700; line-height: 1.15; margin-bottom: 1rem; color: #f7fafc; }
+  h2 { font-size: 2rem; font-weight: 700; margin-bottom: 1rem; color: #f7fafc; }
+  h3 { font-size: 1.25rem; font-weight: 600; margin-bottom: 0.5rem; color: #a0aec0; }
+  p { font-size: 1.1rem; line-height: 1.7; color: #a0aec0; max-width: 52rem; }
+  .subtitle { font-size: 1.3rem; color: #63b3ed; margin-bottom: 0.5rem; font-weight: 500; }
+  ul { list-style: none; margin-top: 1rem; }
+  ul li { font-size: 1.05rem; color: #a0aec0; padding: 0.4rem 0; padding-left: 1.25rem; position: relative; }
+  ul li::before { content: "→"; position: absolute; left: 0; color: #63b3ed; }
+  pre {
+    background: #1a1f2e;
+    border: 1px solid #2d3748;
+    border-radius: 0.5rem;
+    padding: 1.25rem 1.5rem;
+    font-size: 0.9rem;
+    color: #e2e8f0;
+    overflow-x: auto;
+    margin-top: 1.5rem;
+    max-width: 52rem;
+  }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; margin-top: 1rem; }
+  .card {
+    background: #1a1f2e;
+    border: 1px solid #2d3748;
+    border-radius: 0.75rem;
+    padding: 1.5rem;
+  }
+  .card h3 { color: #63b3ed; margin-bottom: 0.5rem; }
+  .card p { font-size: 0.95rem; }
+  .status-table { margin-top: 1.5rem; width: 100%; border-collapse: collapse; max-width: 52rem; }
+  .status-table th { text-align: left; padding: 0.5rem 1rem; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; color: #4a5568; border-bottom: 1px solid #2d3748; }
+  .status-table td { padding: 0.6rem 1rem; font-size: 0.95rem; border-bottom: 1px solid #1e2333; color: #a0aec0; }
+  .done { color: #68d391; }
+  .pending { color: #4a5568; }
+  .wip { color: #f6ad55; }
+</style>
+</head>
+<body>
+<div class="deck">
+
+  <!-- SLIDE 1: Title -->
+  <section class="slide">
+    <span class="slide-number">01</span>
+    <div class="tag">Hackathon · Scenario 1</div>
+    <h1>The Monolith<br>Modernized</h1>
+    <p class="subtitle">Spring Music → Strangler Fig</p>
+    <p>Extracting services incrementally from a Spring Boot multi-persistence monolith — without a big-bang rewrite.</p>
+  </section>
+
+  <!-- SLIDE 2: The Patient -->
+  <section class="slide">
+    <span class="slide-number">02</span>
+    <div class="tag">The Patient</div>
+    <h2>What We Started With</h2>
+    <div class="two-col">
+      <div class="card">
+        <h3>Spring Music</h3>
+        <p>Spring Boot 2.4 app storing <code>Album</code> records. One domain object, four possible backends switched via Spring profiles at startup.</p>
+      </div>
+      <div class="card">
+        <h3>The Problem</h3>
+        <p>Profile-switching means the persistence layer is not independently deployable. Business logic and storage are tightly coupled through a shared <code>CrudRepository</code>.</p>
+      </div>
+    </div>
+    <pre>// One controller, one repo, four backends — profile decides which wires up
+@Autowired
+public AlbumController(CrudRepository&lt;Album, String&gt; repository) { ... }</pre>
+  </section>
+
+  <!-- SLIDE 3: Strategy -->
+  <section class="slide">
+    <span class="slide-number">03</span>
+    <div class="tag">The Map</div>
+    <h2>Strangler Fig Strategy</h2>
+    <p>New services intercept traffic incrementally. The monolith stays live and functional throughout.</p>
+    <ul>
+      <li>Identify seams by coupling and business criticality</li>
+      <li>Extract behind a clean API contract</li>
+      <li>Anti-corruption layer prevents monolith internals leaking</li>
+      <li>Characterization tests pin behavior before any cut</li>
+    </ul>
+  </section>
+
+  <!-- SLIDE 4: Progress -->
+  <section class="slide">
+    <span class="slide-number">04</span>
+    <div class="tag">Progress</div>
+    <h2>Challenges Attempted</h2>
+    <table class="status-table">
+      <tr><th>#</th><th>Waypoint</th><th>Status</th></tr>
+      <tr><td>1</td><td>The Stories</td><td class="pending">pending</td></tr>
+      <tr><td>2</td><td>The Patient (BYO)</td><td class="done">done</td></tr>
+      <tr><td>3</td><td>The Map</td><td class="pending">pending</td></tr>
+      <tr><td>4</td><td>The Pin</td><td class="pending">pending</td></tr>
+      <tr><td>5</td><td>The Cut</td><td class="pending">pending</td></tr>
+      <tr><td>6</td><td>The Fence</td><td class="pending">pending</td></tr>
+    </table>
+  </section>
+
+  <!-- SLIDE 5: Claude Code -->
+  <section class="slide">
+    <span class="slide-number">05</span>
+    <div class="tag">How We Used Claude Code</div>
+    <h2>Claude Code Patterns</h2>
+    <p><em>This slide is updated incrementally as patterns emerge during the hackathon.</em></p>
+    <ul>
+      <li>Three-level CLAUDE.md: project → monolith → extracted service</li>
+    </ul>
+  </section>
+
+</div>
+</body>
+</html>
